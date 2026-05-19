@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Reports — Network KPI{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 fw-bold">Generated Reports</h1>
+  <a href="{% url 'dashboard:reports_schedule' %}" class="btn btn-outline-primary">
+    <i class="bi bi-calendar-check me-1"></i>Schedules
+  </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Schedule</th><th>Generated At</th>
+          <th>Period</th><th>Download</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for report in reports %}
+        <tr>
+          <td>{{ report.schedule.name }}</td>
+          <td>{{ report.generated_at|date:"Y-m-d H:i" }}</td>
+          <td>{{ report.period_start|date:"Y-m-d" }} → {{ report.period_end|date:"Y-m-d" }}</td>
+          <td>
+            <a href="/media/{{ report.file_path|cut:'/app/media/' }}" class="btn btn-sm btn-outline-primary" download>
+              <i class="bi bi-download me-1"></i>PDF
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center text-muted py-4">No reports generated yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

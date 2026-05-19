@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Settings — Network KPI{% endblock %}
+
+{% block content %}
+<h1 class="h3 fw-bold mb-4">Settings</h1>
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white fw-semibold">Prometheus</div>
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Prometheus URL</dt>
+      <dd class="col-sm-9"><code>{{ prometheus_url }}</code></dd>
+    </dl>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+    Notification Channels
+    <a href="{% url 'admin:alerts_notificationchannel_add' %}" class="btn btn-sm btn-primary">
+      <i class="bi bi-plus-circle me-1"></i>Add Channel
+    </a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Name</th><th>Type</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for ch in channels %}
+        <tr>
+          <td>{{ ch.name }}</td>
+          <td><span class="badge bg-secondary">{{ ch.get_channel_type_display }}</span></td>
+          <td>
+            {% if ch.is_active %}<span class="badge badge-up text-white">Active</span>
+            {% else %}<span class="badge bg-secondary">Disabled</span>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" class="text-center text-muted py-4">No channels configured.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

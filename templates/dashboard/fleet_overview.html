@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Fleet Overview — Network KPI{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 fw-bold">Fleet Overview</h1>
+  <small class="text-muted">Auto-refreshes every 60 s</small>
+</div>
+
+<!-- Summary cards -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Total Devices</div>
+        <div class="h2 fw-bold text-primary">{{ total_devices }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Active</div>
+        <div class="h2 fw-bold text-success">{{ active_devices }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Active Alerts</div>
+        <div class="h2 fw-bold text-danger">{{ alert_count }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Inactive / Disabled</div>
+        <div class="h2 fw-bold text-secondary">{{ total_devices|add:"-"|add:active_devices }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Device grid -->
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+    <span>Devices</span>
+    <a href="{% url 'dashboard:device_add' %}" class="btn btn-sm btn-primary">
+      <i class="bi bi-plus-circle me-1"></i>Add Device
+    </a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th><th>IP</th><th>Type</th><th>Location</th>
+          <th>Last Polled</th><th>Status</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for device in devices %}
+        <tr>
+          <td><a href="{% url 'dashboard:device_detail' device.pk %}">{{ device.name }}</a></td>
+          <td><code>{{ device.ip_address }}</code></td>
+          <td><span class="badge bg-secondary">{{ device.get_device_type_display }}</span></td>
+          <td>{{ device.location|default:"—" }}</td>
+          <td>{{ device.last_polled|date:"Y-m-d H:i"|default:"Never" }}</td>
+          <td>
+            {% if device.is_active %}
+              <span class="badge badge-up text-white">Active</span>
+            {% else %}
+              <span class="badge bg-secondary">Disabled</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{% url 'dashboard:device_detail' device.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No devices yet. <a href="{% url 'dashboard:device_add' %}">Add one</a>.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Recent alerts -->
+{% if active_alerts %}
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-semibold">Recent Alerts</div>
+  <div class="list-group list-group-flush">
+    {% for alert in active_alerts %}
+    <div class="list-group-item d-flex justify-content-between align-items-center">
+      <div>
+        <span class="badge badge-{{ alert.severity }} text-white me-2">{{ alert.severity }}</span>
+        <strong>{{ alert.device.name }}</strong> — {{ alert.message }}
+      </div>
+      <small class="text-muted">{{ alert.fired_at|date:"H:i" }}</small>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Auto-refresh the page every 60 s
+  setTimeout(() => location.reload(), 60000);
+</script>
+{% endblock %}

@@ -1,0 +1,101 @@
+[
+  {
+    "model": "devices.device",
+    "pk": 1,
+    "fields": {
+      "name": "core-router-01",
+      "hostname": "core-router-01.example.com",
+      "ip_address": "192.168.1.1",
+      "device_type": "router",
+      "location": "DC1 / Rack A1",
+      "is_active": true,
+      "last_polled": null,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "devices.device",
+    "pk": 2,
+    "fields": {
+      "name": "core-switch-01",
+      "hostname": "core-switch-01.example.com",
+      "ip_address": "192.168.1.2",
+      "device_type": "switch",
+      "location": "DC1 / Rack A2",
+      "is_active": true,
+      "last_polled": null,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "devices.device",
+    "pk": 3,
+    "fields": {
+      "name": "edge-firewall-01",
+      "hostname": "fw01.example.com",
+      "ip_address": "192.168.1.254",
+      "device_type": "firewall",
+      "location": "DC1 / DMZ Rack",
+      "is_active": true,
+      "last_polled": null,
+      "created_at": "2026-01-01T00:00:00Z",
+      "updated_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "devices.snmpcredential",
+    "pk": 1,
+    "fields": {
+      "device": 1,
+      "version": "2c",
+      "community": "public",
+      "username": "",
+      "auth_protocol": "",
+      "auth_passphrase": "",
+      "priv_protocol": "",
+      "priv_passphrase": "",
+      "port": 161
+    }
+  },
+  {
+    "model": "devices.snmpcredential",
+    "pk": 2,
+    "fields": {
+      "device": 2,
+      "version": "2c",
+      "community": "public",
+      "username": "",
+      "auth_protocol": "",
+      "auth_passphrase": "",
+      "priv_protocol": "",
+      "priv_passphrase": "",
+      "port": 161
+    }
+  },
+  {
+    "model": "devices.snmpcredential",
+    "pk": 3,
+    "fields": {
+      "device": 3,
+      "version": "2c",
+      "community": "public",
+      "username": "",
+      "auth_protocol": "",
+      "auth_passphrase": "",
+      "priv_protocol": "",
+      "priv_passphrase": "",
+      "port": 161
+    }
+  },
+  {
+    "model": "reports.reporttemplate",
+    "pk": 1,
+    "fields": {
+      "name": "Default Network KPI Report",
+      "description": "Standard daily/weekly/monthly network performance report",
+      "template": "reports/default_report.html"
+    }
+  }
+]

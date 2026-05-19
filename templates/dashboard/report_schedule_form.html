@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}New Report Schedule — Network KPI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <h1 class="h3 fw-bold mb-4">New Report Schedule</h1>
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Schedule Name</label>
+              <input type="text" name="name" class="form-control" required placeholder="Weekly Core Routers">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Template</label>
+              <select name="template_id" class="form-select" required>
+                {% for t in templates %}
+                  <option value="{{ t.pk }}">{{ t.name }}</option>
+                {% empty %}
+                  <option disabled>No templates available</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Frequency</label>
+              <select name="frequency" class="form-select">
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Devices</label>
+              <select name="devices" class="form-select" multiple size="6">
+                {% for device in devices %}
+                  <option value="{{ device.pk }}">{{ device.name }} ({{ device.ip_address }})</option>
+                {% endfor %}
+              </select>
+              <div class="form-text">Hold Ctrl/Cmd to select multiple devices.</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Recipients (comma-separated emails)</label>
+              <input type="text" name="recipients" class="form-control" placeholder="ops@example.com, manager@example.com">
+            </div>
+          </div>
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Create Schedule</button>
+            <a href="{% url 'dashboard:reports_schedule' %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

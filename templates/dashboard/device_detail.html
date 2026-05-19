@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% block title %}{{ device.name }} — Network KPI{% endblock %}
+
+{% block extra_head %}
+<style>
+  .chart-container { position: relative; height: 260px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 fw-bold">
+    <i class="bi bi-hdd-network me-2"></i>{{ device.name }}
+    {% if device.is_active %}<span class="badge badge-up text-white ms-2">Active</span>
+    {% else %}<span class="badge bg-secondary ms-2">Disabled</span>{% endif %}
+  </h1>
+  <div class="d-flex gap-2">
+    <button class="btn btn-outline-secondary btn-sm"
+            hx-post="{% url 'api:api-root' %}devices/{{ device.pk }}/poll/"
+            hx-trigger="click"
+            hx-confirm="Trigger immediate poll?">
+      <i class="bi bi-arrow-repeat me-1"></i>Poll Now
+    </button>
+    <button class="btn btn-outline-primary btn-sm"
+            hx-post="{% url 'api:api-root' %}devices/{{ device.pk }}/discover/"
+            hx-trigger="click">
+      <i class="bi bi-search me-1"></i>Discover Interfaces
+    </button>
+  </div>
+</div>
+
+<!-- Device info -->
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Device Info</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">IP Address</dt><dd class="col-sm-8"><code>{{ device.ip_address }}</code></dd>
+          <dt class="col-sm-4">Hostname</dt><dd class="col-sm-8">{{ device.hostname }}</dd>
+          <dt class="col-sm-4">Type</dt><dd class="col-sm-8">{{ device.get_device_type_display }}</dd>
+          <dt class="col-sm-4">Location</dt><dd class="col-sm-8">{{ device.location|default:"—" }}</dd>
+          <dt class="col-sm-4">Last Polled</dt><dd class="col-sm-8">{{ device.last_polled|date:"Y-m-d H:i:s"|default:"Never" }}</dd>
+          <dt class="col-sm-4">Created</dt><dd class="col-sm-8">{{ device.created_at|date:"Y-m-d" }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">SNMP Credential</div>
+      <div class="card-body">
+        {% if device.snmp_credential %}
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Version</dt><dd class="col-sm-8">{{ device.snmp_credential.get_version_display }}</dd>
+          <dt class="col-sm-4">Port</dt><dd class="col-sm-8">{{ device.snmp_credential.port }}</dd>
+          {% if device.snmp_credential.version == "2c" %}
+          <dt class="col-sm-4">Community</dt><dd class="col-sm-8"><em>configured</em></dd>
+          {% else %}
+          <dt class="col-sm-4">Username</dt><dd class="col-sm-8">{{ device.snmp_credential.username }}</dd>
+          {% endif %}
+        </dl>
+        {% else %}<p class="text-muted">No SNMP credential configured.</p>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts row -->
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Bandwidth In/Out — 24 h</div>
+      <div class="card-body">
+        <div class="chart-container"><canvas id="bwChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">CPU Utilisation — 24 h</div>
+      <div class="card-body">
+        <div class="chart-container"><canvas id="cpuChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Interface Error Rate — 24 h</div>
+      <div class="card-body">
+        <div class="chart-container"><canvas id="errorChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Uptime History</div>
+      <div class="card-body">
+        <div class="chart-container"><canvas id="uptimeChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Interfaces table -->
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white fw-semibold">Interfaces ({{ device.interfaces.count }})</div>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Index</th><th>Name</th><th>Alias</th>
+          <th>Speed</th><th>Monitored</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for iface in device.interfaces.all %}
+        <tr>
+          <td>{{ iface.if_index }}</td>
+          <td><code>{{ iface.if_name }}</code></td>
+          <td>{{ iface.if_alias|default:"—" }}</td>
+          <td>{{ iface.if_speed|filesizeformat }}/s</td>
+          <td>
+            {% if iface.is_monitored %}
+              <span class="badge badge-up text-white">Yes</span>
+            {% else %}
+              <span class="badge bg-secondary">No</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-muted text-center py-3">No interfaces. Run discovery.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Alert history -->
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-semibold">Alert History (last 20)</div>
+  <div class="list-group list-group-flush">
+    {% for alert in recent_alerts %}
+    <div class="list-group-item d-flex justify-content-between align-items-start">
+      <div>
+        <span class="badge badge-{{ alert.severity }} text-white me-2">{{ alert.severity }}</span>
+        {{ alert.message }}
+        {% if alert.value %}<small class="text-muted ms-1">({{ alert.value }})</small>{% endif %}
+      </div>
+      <div class="text-end">
+        <small class="text-muted d-block">{{ alert.fired_at|date:"Y-m-d H:i" }}</small>
+        {% if alert.is_active %}
+          <span class="badge bg-danger">Active</span>
+        {% else %}
+          <span class="badge bg-success">Resolved</span>
+        {% endif %}
+      </div>
+    </div>
+    {% empty %}
+    <div class="list-group-item text-muted text-center py-3">No alerts.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const DEVICE_NAME = "{{ device.name|escapejs }}";
+const API_BASE = "/api/";
+
+async function fetchKPIs() {
+  const resp = await fetch(`${API_BASE}devices/{{ device.pk }}/kpis/`);
+  return resp.ok ? resp.json() : null;
+}
+
+async function fetchPrometheusRange(query, hours = 24) {
+  const end = Math.floor(Date.now() / 1000);
+  const start = end - hours * 3600;
+  const url = `/api/metrics/summary/`;  // placeholder — real chart data via Prometheus API
+  return null;
+}
+
+function makeChart(id, label, color, data = [], labels = []) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  return new Chart(ctx, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [{
+        label,
+        data,
+        borderColor: color,
+        backgroundColor: color + "22",
+        borderWidth: 2,
+        fill: true,
+        tension: 0.3,
+        pointRadius: 2,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { display: true },
+        y: { beginAtZero: true },
+      }
+    }
+  });
+}
+
+// Placeholder charts — populated when Prometheus data is available
+window.addEventListener("DOMContentLoaded", async () => {
+  makeChart("bwChart",    "Bandwidth In (bps)", "#3b82f6");
+  makeChart("cpuChart",   "CPU %",              "#f59e0b");
+  makeChart("errorChart", "Errors",             "#ef4444");
+  makeChart("uptimeChart","Uptime (s)",         "#22c55e");
+
+  const kpis = await fetchKPIs();
+  if (!kpis) return;
+
+  // Populate bandwidth chart with last known value (live data via Prometheus range queries)
+  const iface = kpis.interfaces[0];
+  if (iface) {
+    const bwCtx = document.getElementById("bwChart");
+    if (bwCtx && bwCtx._chart) bwCtx._chart.destroy();
+    new Chart(bwCtx, {
+      type: "bar",
+      data: {
+        labels: ["In (bps)", "Out (bps)"],
+        datasets: [{
+          label: iface.name,
+          data: [iface.in_bps, iface.out_bps],
+          backgroundColor: ["#3b82f6", "#f97316"],
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: true } },
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

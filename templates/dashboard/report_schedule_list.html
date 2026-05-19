@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Report Schedules — Network KPI{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 fw-bold">Report Schedules</h1>
+  <a href="{% url 'dashboard:reports_schedule_create' %}" class="btn btn-primary">
+    <i class="bi bi-plus-circle me-1"></i>New Schedule
+  </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Name</th><th>Frequency</th><th>Template</th>
+          <th>Recipients</th><th>Last Sent</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for schedule in schedules %}
+        <tr>
+          <td>{{ schedule.name }}</td>
+          <td><span class="badge bg-info text-dark">{{ schedule.frequency }}</span></td>
+          <td>{{ schedule.template.name }}</td>
+          <td>{{ schedule.recipients|join:", " }}</td>
+          <td>{{ schedule.last_sent|date:"Y-m-d H:i"|default:"Never" }}</td>
+          <td>
+            {% if schedule.is_active %}<span class="badge badge-up text-white">Active</span>
+            {% else %}<span class="badge bg-secondary">Paused</span>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No schedules configured.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

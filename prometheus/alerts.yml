@@ -1,0 +1,47 @@
+groups:
+  - name: network
+    rules:
+      - alert: InterfaceDown
+        expr: network_interface_oper_status == 2
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Interface {{ $labels.interface }} on {{ $labels.device }} is DOWN"
+          description: "Interface {{ $labels.interface }} on device {{ $labels.device }} has been down for more than 2 minutes."
+
+      - alert: HighBandwidthUtilisation
+        expr: network_interface_utilisation_in_percent > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High inbound utilisation on {{ $labels.device }}/{{ $labels.interface }}"
+          description: "Inbound bandwidth utilisation on {{ $labels.device }}/{{ $labels.interface }} has exceeded 85% for 5 minutes."
+
+      - alert: HighOutboundBandwidthUtilisation
+        expr: network_interface_utilisation_out_percent > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High outbound utilisation on {{ $labels.device }}/{{ $labels.interface }}"
+          description: "Outbound bandwidth utilisation on {{ $labels.device }}/{{ $labels.interface }} has exceeded 85% for 5 minutes."
+
+      - alert: DeviceUnreachable
+        expr: increase(snmp_poll_errors_total[5m]) > 3
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Device {{ $labels.device }} is unreachable (SNMP errors)"
+          description: "Device {{ $labels.device }} has generated more than 3 SNMP poll errors in the last 5 minutes."
+
+      - alert: HighCPUUtilisation
+        expr: network_device_cpu_percent > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU utilisation on {{ $labels.device }}"
+          description: "CPU utilisation on {{ $labels.device }} has exceeded 90% for 5 minutes."

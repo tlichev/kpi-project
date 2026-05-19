@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Add Device — Network KPI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <h1 class="h3 fw-bold mb-4">Add Device</h1>
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <form method="post">
+          {% csrf_token %}
+          <h6 class="fw-semibold mb-3">Device Information</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label">Name <span class="text-danger">*</span></label>
+              <input type="text" name="name" class="form-control" required placeholder="core-router-01">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Hostname</label>
+              <input type="text" name="hostname" class="form-control" placeholder="router01.example.com">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">IP Address <span class="text-danger">*</span></label>
+              <input type="text" name="ip_address" class="form-control" required placeholder="192.168.1.1">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Device Type</label>
+              <select name="device_type" class="form-select">
+                <option value="router">Router</option>
+                <option value="switch">Switch</option>
+                <option value="firewall">Firewall</option>
+                <option value="ap">Access Point</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Location</label>
+              <input type="text" name="location" class="form-control" placeholder="DC1 / Rack 3">
+            </div>
+          </div>
+
+          <h6 class="fw-semibold mb-3">SNMP Credentials</h6>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">SNMP Version</label>
+              <select name="snmp_version" class="form-select" id="snmpVersion" onchange="toggleV3()">
+                <option value="2c">v2c</option>
+                <option value="v3">v3</option>
+              </select>
+            </div>
+            <div class="col-md-4" id="communityField">
+              <label class="form-label">Community String</label>
+              <input type="text" name="community" class="form-control" value="public">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">SNMP Port</label>
+              <input type="number" name="port" class="form-control" value="161">
+            </div>
+          </div>
+
+          <div class="mt-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-plus-circle me-1"></i>Add Device
+            </button>
+            <a href="{% url 'dashboard:device_list' %}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleV3() {
+  const v3 = document.getElementById("snmpVersion").value === "v3";
+  document.getElementById("communityField").style.display = v3 ? "none" : "block";
+}
+</script>
+{% endblock %}
